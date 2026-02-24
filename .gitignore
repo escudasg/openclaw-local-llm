@@ -1,0 +1,13 @@
+# Upstream OpenClaw source (separate repo)
+openclaw-app/
+
+# Workspace runtime data
+workspaces/*/
+
+# Environment files with secrets
+.env
+*.env
+
+# OS
+.DS_Store
+Thumbs.db

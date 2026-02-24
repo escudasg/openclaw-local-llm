@@ -1,0 +1,51 @@
+services:
+
+  ollama:
+    image: ollama/ollama:rocm
+    container_name: ollama
+    privileged: true
+    security_opt:
+      - label=disable
+
+    devices:
+      - /dev/kfd
+      - /dev/dri
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    environment:
+      - HSA_OVERRIDE_GFX_VERSION=10.3.0
+      - OLLAMA_FLASH_ATTENTION=true
+      - OLLAMA_NUM_PARALLEL=1
+      - OLLAMA_MAX_LOADED_MODELS=1
+      - OLLAMA_CONTEXT_LENGTH=8192
+      - OLLAMA_KEEP_ALIVE=60m
+    shm_size: "12gb"
+
+    ulimits:
+      memlock: -1
+      stack: 67108864
+
+    networks:
+      - openclaw-net
+    restart: unless-stopped
+
+# ── OPENCLAW GATEWAY (the brain) ────────────────
+  openclaw-gateway:
+    image: openclaw:local
+    container_name: openclaw-gateway
+    depends_on:
+      - ollama
+    ports:
+      - "18789:18789"
+    volumes:
+      - ~/.openclaw:/home/node/.openclaw
+    restart: unless-stopped
+    networks:
+      - openclaw-net
+networks:
+  openclaw-net:
+    driver: bridge
+volumes:
+  ollama-data:
